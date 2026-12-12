@@ -7,13 +7,19 @@
 ;;; THE CONTEXT STACK. Mustache resolves names through a stack of contexts.
 ;;; It lives in one template variable, +STACK-VARIABLE+, bound by the :for
 ;;; of each section, so :include and :render-source pass it on (the core's
-;;; include SCOPE). At top level the variable is unbound: every entry takes
-;;; the variable's value and (:data), and starts from the stack (DATA) when
-;;; the value is not a CONTEXT-STACK. Data cannot build a CONTEXT-STACK, so
-;;; a data key of that name forges nothing.
+;;; include SCOPE). At top level the variable is unbound; it is read as
+;;; (:var +stack-variable+ :default :none) (template-protocol 0.4.0), so no
+;;; :undefined mode (:strict included) sees it. Every entry takes that value
+;;; and (:data), and starts from the stack (DATA) when the value is not a
+;;; CONTEXT-STACK. Data cannot build a CONTEXT-STACK, so a data key of that
+;;; name forges nothing.
 ;;;
-;;; Entries (S = (:var +stack-variable+), D = (:data)):
-;;;   global mustache.get    (S D name)        the value of NAME, or NIL
+;;; VALUES. A miss is an undefined (falsey, prints ""); false is NIL and
+;;; prints "false", true "true" (VALUE-STRING, also the TEMPLATE-VALUE-STRING
+;;; method of MUSTACHE-SYNTAX).
+;;;
+;;; Entries (S = (:var +stack-variable+ :default :none), D = (:data)):
+;;;   global mustache.get    (S D name)        the value of NAME, or undefined
 ;;;   global mustache.frames (S D value)       a section's pushed stacks
 ;;;   global mustache.name   (S D name)        a dynamic partial's name
 ;;;   global mustache.call   (fn [text])       a lambda's result, a string
@@ -50,17 +56,21 @@ trimmed, so no tag can name it; it is read only by the entries below.")
   "The value of NAME in FRAMES (mustache/spec): \".\" is the innermost frame;
 the first segment of a dotted name is looked up in each frame from the
 innermost, the first frame that has it wins; the other segments are looked
-up in that value only. A miss anywhere: NIL."
-  (if (string= name ".")
-      (first frames)
-      (destructuring-bind (head &rest tail) (split-name name)
-        (let ((value (dolist (frame frames (return-from lookup nil))
-                       (multiple-value-bind (value found) (template-get frame head)
-                         (when found (return value))))))
-          (dolist (key tail value)
-            (multiple-value-bind (next found) (template-get value key)
-              (unless found (return-from lookup nil))
-              (setf value next)))))))
+up in that value only. A miss anywhere: an undefined (TEMPLATE-GET's miss
+value), which is falsey and prints as \"\", unlike false (NIL)."
+  (flet ((miss (value) (if (template-undefined-p value) value :null)))
+    (if (string= name ".")
+        (first frames)
+        (destructuring-bind (head &rest tail) (split-name name)
+          (let* ((missed :null)
+                 (value (dolist (frame frames (return-from lookup missed))
+                          (multiple-value-bind (value found) (template-get frame head)
+                            (when found (return value))
+                            (setf missed (miss value))))))
+            (dolist (key tail value)
+              (multiple-value-bind (next found) (template-get value key)
+                (unless found (return-from lookup (miss next)))
+                (setf value next))))))))
 
 (defun falsey-p (value)
   "Mustache falsey: false (NIL), null, undefined, an empty list."
@@ -87,10 +97,17 @@ VALUE, none for a falsey VALUE, else one with VALUE pushed."
             (t (vector (push-frame value)))))))
 
 (defun value-string (value)
-  "VALUE as output: \"\" for false and null, else TEMPLATE-STRING."
-  (if (or (null value) (eq value :null))
-      ""
-      (template-string value)))
+  "VALUE as Mustache output (template-protocol#18): true \"true\", false
+\"false\" (JS / Ruby Mustache), null and undefined (a miss) \"\", anything
+else TEMPLATE-STRING."
+  (cond ((or (eq value t) (eq value :true)) "true")
+        ((or (null value) (eq value :false)) "false")
+        ((or (eq value :null) (template-undefined-p value)) "")
+        (t (template-string value))))
+
+(defmethod template-value-string ((syntax mustache-syntax) value)
+  "Mustache's (:value ...) output: VALUE-STRING."
+  (value-string value))
 
 (defun escape-html (string)
   "STRING with & < > \" replaced by their HTML entities (mustache/spec)."

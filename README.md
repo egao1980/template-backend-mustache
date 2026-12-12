@@ -3,7 +3,7 @@
 Mustache front end for [template-protocol](https://github.com/egao1980/template-protocol)
 (milestone T3 of the cl-stack template brief).
 
-Status: 0.1.0, T3 done. [mustache/spec](https://github.com/mustache/spec) v1.4.3
+Status: 0.2.0 (template-protocol 0.4.0), T3 done. [mustache/spec](https://github.com/mustache/spec) v1.4.3
 is green, optional modules included (`~dynamic-names`, `~inheritance`,
 `~lambdas`), compiled and interpreted, trusted and untrusted profiles.
 
@@ -11,7 +11,16 @@ is green, optional modules included (`~dynamic-names`, `~inheritance`,
 - Mustache source becomes template-protocol IR: `:text`, `:value` and control
   ops only. No HTML knowledge.
 - `{{x}}` escapes `& < > "` (Mustache's own rule); `{{{x}}}` and `{{& x}}` do not.
-- Data: hash tables, vectors, `T` / `NIL`, the usual template-protocol model.
+- Data: the template-protocol model. Mappings push as one context in a
+  section: hash tables, `template-dict`, `template-namespace`, any object
+  with a `template-get` method. Lists and vectors iterate. A plain alist or
+  plist is a list, so `{{#x}}` loops over its entries; wrap it with
+  `(template-dict alist)` to use it as a mapping.
+- Output: true (`T`) prints `true`, false (`NIL`) `false`, as in JS / Ruby
+  Mustache; null (`:null`) and a missing name print nothing
+  (`template-value-string` on `mustache-syntax`).
+- Works in any `:undefined` mode, `:strict` included: a missing Mustache
+  name is a Mustache miss (`""`), never `template-undefined-error`.
 - Lambdas are Lisp functions in the data. `{{f}}` calls it with no arguments;
   `{{#f}}…{{/f}}` calls it with the section's raw text. The result is
   rendered as Mustache with the current delimiters.

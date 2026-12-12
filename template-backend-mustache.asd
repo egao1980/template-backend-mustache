@@ -1,10 +1,10 @@
 (defsystem "template-backend-mustache"
-  :version "0.1.0"
+  :version "0.2.0"
   :description "Mustache front end for template-protocol: Mustache source to the template IR, mustache/spec with the optional modules (T3)"
   :author "Nikolai Matiushev"
   :license "MIT"
   ;; template-protocol: the IR, registries, conditions, loaders and emitters.
-  :depends-on ((:version "template-protocol" "0.3.0"))
+  :depends-on ((:version "template-protocol" "0.4.0"))
   :pathname "src"
   :serial t
   :components ((:file "package")
@@ -27,7 +27,10 @@
                (:file "support")
                (:file "registration-test")
                (:file "error-test")
-               (:file "spec-test"))
+               (:file "spec-test")
+               (:file "strict-test")
+               (:file "value-string-test")
+               (:file "data-model-test"))
   :perform (test-op (o c)
                     (unless (symbol-call :rove :run c)
                       (error "tests failed for ~A" (component-name c)))))
