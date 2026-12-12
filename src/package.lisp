@@ -3,7 +3,10 @@
   (:nicknames #:stack-template-mustache)
   (:import-from #:template-protocol
                 #:template-syntax #:parse-template #:register-syntax
-                #:template-syntax-error)
+                #:template-syntax-error
+                #:template-get #:template-string #:template-undefined-p
+                #:register-template-global #:register-template-filter
+                #:register-template-test)
   (:export
    ;; front end (syntax.lisp): the TEMPLATE-SYNTAX subclass registered as
    ;; :mustache
