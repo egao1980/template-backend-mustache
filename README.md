@@ -3,7 +3,7 @@
 Mustache front end for [template-protocol](https://github.com/egao1980/template-protocol)
 (milestone T3 of the cl-stack template brief).
 
-Status: 0.2.0 (template-protocol 0.4.0), T3 done. [mustache/spec](https://github.com/mustache/spec) v1.4.3
+Status: 0.2.1 (template-protocol 0.4.0), T3 done. [mustache/spec](https://github.com/mustache/spec) v1.4.3
 is green, optional modules included (`~dynamic-names`, `~inheritance`,
 `~lambdas`), compiled and interpreted, trusted and untrusted profiles.
 

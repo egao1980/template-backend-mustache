@@ -1,5 +1,5 @@
 (defsystem "template-backend-mustache"
-  :version "0.2.0"
+  :version "0.2.1"
   :description "Mustache front end for template-protocol: Mustache source to the template IR, mustache/spec with the optional modules (T3)"
   :author "Nikolai Matiushev"
   :license "MIT"

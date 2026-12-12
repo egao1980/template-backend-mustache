@@ -10,12 +10,10 @@
       (ok (typep s 'm:mustache-syntax))
       (ok (typep s 'tp:template-syntax))))
   (testing "the file extension \"mustache\""
-    ;; template-protocol 0.2.4 has no public lookup by extension: read its
-    ;; registry, (keyword class . extensions).
-    (let ((entry (assoc :mustache tp::*syntaxes*)))
-      (ok entry)
-      (ok (eq (second entry) 'm:mustache-syntax))
-      (ok (member "mustache" (cddr entry) :test #'equal)))))
+    (ok (eq (tp:find-syntax-by-extension "mustache") :mustache))
+    (ok (eq (tp:find-syntax-by-extension ".mustache") :mustache))
+    (ok (eq (class-name (class-of (tp:find-syntax (tp:find-syntax-by-extension "mustache"))))
+            'm:mustache-syntax))))
 
 (deftest ir-shape
   (testing "header and plain text"
