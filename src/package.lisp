@@ -5,6 +5,7 @@
                 #:template-syntax #:parse-template #:register-syntax
                 #:template-syntax-error
                 #:template-get #:template-string #:template-undefined-p
+                #:template-value-string
                 #:register-template-global #:register-template-filter
                 #:register-template-test)
   (:export

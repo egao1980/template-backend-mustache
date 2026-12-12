@@ -16,8 +16,8 @@
 ;;; the indentation of the block it replaces, not its own.
 ;;;
 ;;; IR. (:template (:syntax :mustache) . OPS), every op with (:at LINE
-;;; COLUMN). S below is (:var +stack-variable+) (:data) (runtime.lisp), G
-;;; a name's value (:global "mustache.get" S NAME):
+;;; COLUMN). S below is (:var +stack-variable+ :default :none) (:data)
+;;; (runtime.lisp), G a name's value (:global "mustache.get" S NAME):
 ;;;   text          (:text STRING)
 ;;;   {{x}} {{{x}}} (:value (:filter "mustache.escape"|"mustache.string"
 ;;;                   (:cond (:test "mustache.lambda" G)
@@ -149,7 +149,9 @@ nothing or the wrong tag: at the close tag's line."
   (list :at (token-line token) (token-column token)))
 
 (defun stack-arguments ()
-  (list (list :var +stack-variable+) (list :data)))
+  "S: the stack variable, read with a default so it is never undefined
+(template-protocol 0.4.0, (:var NAME :default EXPR)), and the render data."
+  (list (list :var +stack-variable+ :default :none) (list :data)))
 
 (defun value-form (name)
   "The expression for the value of NAME."
