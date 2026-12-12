@@ -4,11 +4,14 @@
   :author "Nikolai Matiushev"
   :license "MIT"
   ;; template-protocol: the IR, registries, conditions, loaders and emitters.
-  :depends-on ((:version "template-protocol" "0.2.4"))
+  :depends-on ((:version "template-protocol" "0.3.0"))
   :pathname "src"
   :serial t
   :components ((:file "package")
-               (:file "syntax"))
+               (:file "syntax")
+               (:file "runtime")
+               (:file "scanner")
+               (:file "parser"))
   :in-order-to ((test-op (test-op "template-backend-mustache/tests"))))
 
 (defsystem "template-backend-mustache/tests"
