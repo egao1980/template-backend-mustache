@@ -81,6 +81,13 @@ nothing or the wrong tag: at the close tag's line."
                           (= (token-line previous) (token-line token))
                           (blank-p (token-text previous))
                           previous))))
+           ;; 0.3.0 (#7): the nesting bound the IR validator applies, here too, so
+           ;; the recursive passes below never see more (control stack).
+           (when (> (length stack) template-protocol:*template-nesting-limit*)
+             (mustache-syntax-error name (token-line token) (token-column token)
+                                    "{{~A~A}} nested deeper than ~D levels (*template-nesting-limit*)"
+                                    (sigil token) (open-name token)
+                                    template-protocol:*template-nesting-limit*))
            (push (cons token '()) stack))
           (:close
            (let ((open (car (first stack))))

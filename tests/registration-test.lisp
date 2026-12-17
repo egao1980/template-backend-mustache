@@ -75,9 +75,9 @@
   (testing "render-string with :mustache"
     (ok (equal (tp:render-string :mustache "Hello, {{name}}!" (ctx "name" "world"))
                "Hello, world!")))
-  (testing "Mustache escaping (& < > \"), done by the front end with the core text emitter"
+  (testing "Mustache escaping (& < > \" and, 0.3.0, '), done by the front end with the core text emitter"
     (ok (equal (tp:render-string :mustache "{{a}}|{{{a}}}|{{&a}}" (ctx "a" "<&>\"'"))
-               "&lt;&amp;&gt;&quot;'|<&>\"'|<&>\"'")))
+               "&lt;&amp;&gt;&quot;&#39;|<&>\"'|<&>\"'")))
   (testing "compile-template :syntax :mustache, both modes, :untrusted"
     (dolist (mode +modes+)
       (let ((tp:*template-compile-mode* mode))
