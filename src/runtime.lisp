@@ -98,11 +98,15 @@ VALUE, none for a falsey VALUE, else one with VALUE pushed."
 
 (defun value-string (value)
   "VALUE as Mustache output (template-protocol#18): true \"true\", false
-\"false\" (JS / Ruby Mustache), null and undefined (a miss) \"\", anything
-else TEMPLATE-STRING."
+\"false\" (JS / Ruby Mustache), null and undefined (a miss) \"\", an
+html-protocol safe value its string (0.3.0: what mustache.escape and
+mustache.string return, and a capture's value under an HTML emitter),
+anything else TEMPLATE-STRING."
   (cond ((or (eq value t) (eq value :true)) "true")
         ((or (null value) (eq value :false)) "false")
         ((or (eq value :null) (template-undefined-p value)) "")
+        ((typep value '(or html:safe-html html:safe-attribute html:safe-url))
+         (html:safe-value-string value))
         (t (template-string value))))
 
 (defmethod template-value-string ((syntax mustache-syntax) value)
@@ -110,8 +114,10 @@ else TEMPLATE-STRING."
   (value-string value))
 
 (defun escape-html (string)
-  "STRING with & < > \" replaced by their HTML entities (mustache/spec)."
-  (if (notany (lambda (c) (find c "&<>\"")) string)
+  "STRING with & < > \" ' replaced by their HTML entities (mustache/spec;
+0.3.0, #6: ' as &#39;, as mustache.js, so a single-quoted attribute value
+stays closed)."
+  (if (notany (lambda (c) (find c "&<>\"'")) string)
       string
       (with-output-to-string (out)
         (loop for c across string
@@ -120,6 +126,7 @@ else TEMPLATE-STRING."
                    (#\< (write-string "&lt;" out))
                    (#\> (write-string "&gt;" out))
                    (#\" (write-string "&quot;" out))
+                   (#\' (write-string "&#39;" out))
                    (t (write-char c out)))))))
 
 (defun call-lambda (function &optional (text nil text-p))
@@ -143,7 +150,13 @@ string, else NIL (names nothing). One dereference only."
 (register-template-global "mustache.syntax" #'delimiter-syntax :safe t)
 (register-template-test "mustache.falsey" #'falsey-p :safe t)
 (register-template-test "mustache.lambda" #'functionp :safe t)
+;;; 0.3.0 (#6): both return html-protocol safe values, so an escaping
+;;; emitter (template-backend-html's :html-markup) writes them as is: {{x}}
+;;; escaped once (SAFE-MARKUP: & < > " ' escaped), {{{x}}} raw (SAFE-HTML).
+;;; The text emitter writes their string (VALUE-STRING), as before.
 (register-template-filter "mustache.escape"
-                          (lambda (value) (escape-html (value-string value)))
+                          (lambda (value) (html:safe-markup (escape-html (value-string value))))
                           :safe t)
-(register-template-filter "mustache.string" #'value-string :safe t)
+(register-template-filter "mustache.string"
+                          (lambda (value) (html:safe-html (value-string value)))
+                          :safe t)

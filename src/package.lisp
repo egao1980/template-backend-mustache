@@ -1,6 +1,7 @@
 (defpackage #:template-backend-mustache
   (:use #:cl)
   (:nicknames #:stack-template-mustache)
+  (:local-nicknames (#:html #:html-protocol))
   (:import-from #:template-protocol
                 #:template-syntax #:parse-template #:register-syntax
                 #:template-syntax-error
